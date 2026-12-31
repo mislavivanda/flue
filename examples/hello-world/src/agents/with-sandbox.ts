@@ -9,9 +9,18 @@ import { daytona } from '../sandboxes/daytona';
 const daytonaSandbox: SandboxFactory = {
 	async createSandbox(options) {
 		const client = new Daytona({ apiKey: process.env.DAYTONA_API_KEY });
-		const sandbox = await client.v2.create();
-		if (sandbox.state !== 'started') await sandbox.wait();
-		return daytona(sandbox).createSandbox(options);
+		// With no free capacity a create waits in a queue, for a day by default.
+		// Have Daytona give up after two minutes, and wait slightly longer so
+		// that its answer arrives.
+		const sandbox = await client.v2.create({ createTimeoutSeconds: 120, waitSeconds: 130 });
+		try {
+			if (sandbox.state !== 'started') await sandbox.wait();
+			return await daytona(sandbox).createSandbox(options);
+		} catch (error) {
+			// Flue creates a new sandbox on the next use, so delete this one.
+			await sandbox.delete().catch(() => {});
+			throw error;
+		}
 	},
 };
 

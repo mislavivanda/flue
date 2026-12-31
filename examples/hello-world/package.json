@@ -3,7 +3,7 @@
 	"private": true,
 	"type": "module",
 	"dependencies": {
-		"@daytona/sdk": "^2.0.0",
+		"@daytona/sdk": "^2.20.0",
 		"@earendil-works/chord": "^1.10.0",
 		"@earendil-works/pi-ai": "^1.10.0",
 		"@flue/runtime": "workspace:*",
